@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "84e678f1593e40dd0d44ee0e73a64b3438b3aa5f",
+  "scanned_at": "2026-12-09",
+  "coverage": ["default branch", "PR history", "open issues", "roadmap and dependency ledger", "native and SDK contracts", "CTest and hosted CI"],
+  "findings": [{
+    "finding": "The merged bounded GLB importer supplies geometry, but PR-019 vertex deformation remains unimplemented and dependency-ready.",
+    "source_event_date": "2026-12-09",
+    "citations": ["planning/backlog.json", "docs/WORLD_MODEL.md", "docs/adr/0003-hybrid-representations.md", "examples/meshes-deform.md"],
+    "confidence": "high",
+    "relevance": "Addressed mesh changes are a core world-authoring operation.",
+    "direction_alignment": "Implements existing M3 scope without expanding remote or persistent authority.",
+    "opportunity_or_risk": "Whole-batch rollback and consistent instance bounds must precede rendering/collision integration.",
+    "engineering_cost": "Native editor, typed commands, derived bounds, runnable example and independent oracle.",
+    "disposition": "implement",
+    "roadmap_delta": "PR-019 enters review; no duplicate feature proposal or new roadmap item.",
+    "verification_needed": "Literal geometry, unchanged topology/source, malformed batches, post-staging overflow rollback, recovery, Windows/Linux CPU gates."
+  }],
+  "overall_recommendation": "Deliver PR-019 before dependent topology editing; keep material rendering separate.",
+  "evidence_gaps": ["No renderer/collider publication, edited-asset persistence, remote SDK or GPU claim."]
+}

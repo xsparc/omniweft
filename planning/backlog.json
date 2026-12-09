@@ -857,7 +857,7 @@
     {
       "id": "PR-019",
       "title": "Versioned mesh vertex edits",
-      "status": "proposed",
+      "status": "in_review",
       "milestone": "M3",
       "depends_on": [
         "PR-017"
@@ -871,7 +871,17 @@
       ],
       "scope": "Implement only the named behavior, its public contract, corresponding runnable example and directly required tests/docs. Split the item before execution if it cannot be reviewed as one behavior.",
       "evidence": "Record exact candidate SHA, commands, environment, seed, assertions, results, artifact hashes and limitations using docs/templates/EVIDENCE.md.",
-      "rollback": "Revert the PR; preserve source fixtures and earlier save data. Any persistent schema change needs a versioned migration and recovery fixture before merge."
+      "rollback": "Revert the PR; preserve source fixtures and earlier save data. Any persistent schema change needs a versioned migration and recovery fixture before merge.",
+      "execution": {
+        "authorization": "Maintainer complete autonomous portfolio sweep, 2026-12-09; existing roadmap adoption in docs/execution/AUTHORIZATION.md",
+        "owner": "Codex",
+        "branch": "feat/versioned-mesh-edits",
+        "base_sha": "84e678f1593e40dd0d44ee0e73a64b3438b3aa5f",
+        "plan": "docs/execution/PR-019-PLAN.md",
+        "handoff": "docs/execution/PR-019-HANDOFF.md",
+        "next_action": "Verify current draft hosted checks and retained evidence; await maintainer review and merge.",
+        "review": "Independent technical source/example/oracle review complete; three findings addressed and confirmed resolved. Maintainer review pending."
+      }
     },
     {
       "id": "PR-020",

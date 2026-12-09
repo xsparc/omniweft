@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "omniweft/gltf.hpp"
+#include "omniweft/mesh_edit.hpp"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <bit>
@@ -12,6 +13,7 @@
 #include <span>
 #include <string_view>
 #include <type_traits>
+#include <tuple>
 #include <utility>
 
 namespace ow::gltf {
@@ -508,6 +510,77 @@ ImportResult import_glb(assets::Catalog& catalog, const ImportRequest& request) 
     result.scene.reset(); result.receipt.code = "INVALID_SCHEMA";
   } catch (const std::bad_alloc&) {
     result.scene.reset(); result.receipt.code = "BUDGET_EXCEEDED";
+  }
+  return result;
+}
+MeshEditor::MeshEditor(const assets::Bytes& glb, std::string source, std::string license) {
+  if (glb.size() > file_cap) fail("BUDGET_EXCEEDED");
+  assets::Catalog catalog;
+  auto imported = import_glb(catalog, {glb, std::move(source), std::move(license), 0});
+  if (!imported.scene) throw assets::Failure(imported.receipt.code.c_str());
+  state_.scene = std::move(*imported.scene);
+}
+
+EditedScene MeshEditor::snapshot() const { return state_; }
+
+EditReceipt MeshEditor::apply(const EditVertices& command) {
+  EditReceipt result{false, state_.revision, {}};
+  try {
+    if (command.source_asset != state_.scene.source_asset.id) fail("ASSET_CONFLICT");
+    if (command.expected_revision != state_.revision) fail("REVISION_CONFLICT");
+    if (command.topology_revision != state_.topology_revision) fail("TOPOLOGY_CONFLICT");
+    if (command.edits.empty() || command.edits.size() > 256) fail("BUDGET_EXCEEDED");
+    if (state_.revision == std::numeric_limits<std::uint64_t>::max()) fail("REVISION_EXHAUSTED");
+    std::set<std::tuple<std::uint32_t, std::uint32_t, std::uint32_t>> addresses;
+    // Validate the complete batch before copying or editing any geometry.
+    for (const auto& edit : command.edits) {
+      if (edit.mesh >= state_.scene.meshes.size()) fail("INVALID_ELEMENT");
+      const auto& mesh = state_.scene.meshes[edit.mesh];
+      if (edit.primitive >= mesh.primitives.size() ||
+          edit.vertex >= mesh.primitives[edit.primitive].positions.size()) fail("INVALID_ELEMENT");
+      if (!addresses.emplace(edit.mesh, edit.primitive, edit.vertex).second) fail("DUPLICATE_ELEMENT");
+      for (const auto value : edit.position) {
+        if (!std::isfinite(value)) fail("NONFINITE_VALUE");
+        if (std::abs(value) > 1e6) fail("POSITION_OUT_OF_RANGE");
+      }
+    }
+    auto staged = state_;
+    for (const auto& edit : command.edits) {
+      auto& position = staged.scene.meshes[edit.mesh].primitives[edit.primitive].positions[edit.vertex];
+      position = edit.position;
+      for (auto& value : position) if (value == 0) value = 0; // Canonical positive zero.
+    }
+    for (auto& mesh : staged.scene.meshes) for (auto& primitive : mesh.primitives) {
+      primitive.bounds = {primitive.positions.front(), primitive.positions.front()};
+      for (const auto& position : primitive.positions) add(primitive.bounds, position);
+    }
+    // Recompute every instance, including nodes outside the selected scene.
+    for (auto& node : staged.scene.nodes) {
+      node.world_bounds.reset();
+      if (node.mesh) for (const auto& primitive : staged.scene.meshes[*node.mesh].primitives)
+        for (const auto& position : primitive.positions) {
+          const auto point = transform(node.world_matrix, position);
+          if (!node.world_bounds) node.world_bounds = Bounds{point, point};
+          else add(*node.world_bounds, point);
+        }
+    }
+    std::optional<Bounds> aggregate;
+    const std::function<void(std::uint32_t)> visit = [&](std::uint32_t id) {
+      const auto& node = staged.scene.nodes[id];
+      if (node.world_bounds) merge(aggregate, *node.world_bounds);
+      for (const auto child : node.children) visit(child);
+    };
+    for (const auto root : staged.scene.roots) visit(root);
+    staged.scene.world_bounds = *aggregate; // Import requires selected geometry.
+    ++staged.revision;
+    static_assert(std::is_nothrow_move_assignable_v<EditedScene>);
+    state_ = std::move(staged);
+    result.committed = true;
+    result.revision = state_.revision;
+  } catch (const assets::Failure& error) {
+    result.code = error.code();
+  } catch (const std::bad_alloc&) {
+    result.code = "BUDGET_EXCEEDED";
   }
   return result;
 }
