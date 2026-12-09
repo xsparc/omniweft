@@ -39,3 +39,13 @@ does not apply to push or any other authenticated operation. No GPU evidence is
 claimed for this CPU-only API. Hosted Windows/Linux checks and retained manifest
 bindings must pass before review is complete. Maintainer review and merge remain
 pending; no release or deployment is part of this draft.
+
+The first hosted candidate passed Linux native/renderer and both planning jobs.
+Both Windows jobs stopped before compilation because the runner's 14.44 toolset
+now reports MSVC 19.44.35230. The exact observed servicing version is added to the
+existing reviewed alternates in `toolchains/bootstrap.json`; compiler equality,
+strict warnings, CTests and retained-evidence gates remain required. See
+[native failure](https://github.com/xsparc/omniweft/actions/runs/48305953782) and
+[renderer failure](https://github.com/xsparc/omniweft/actions/runs/48305953924).
+Qualification of that alternate requires passing the new candidate's full hosted
+jobs. No local compiler installation or global toolchain was changed.
