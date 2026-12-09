@@ -1,6 +1,6 @@
 # PR-019 handoff
 
-State: in review; not merged. Authorized by the 9 December 2026 complete portfolio
+State: in review in [draft PR #33](https://github.com/xsparc/omniweft/pull/33); not merged. Authorized by the 9 December 2026 complete portfolio
 sweep and the existing adopted roadmap. Branch `feat/versioned-mesh-edits`, base
 `84e678f1593e40dd0d44ee0e73a64b3438b3aa5f`. The associated draft PR records its
 current head and hosted checks. PR-017 is integrated; PR-018 materials requires a

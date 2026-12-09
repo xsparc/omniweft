@@ -880,7 +880,8 @@
         "plan": "docs/execution/PR-019-PLAN.md",
         "handoff": "docs/execution/PR-019-HANDOFF.md",
         "next_action": "Verify current draft hosted checks and retained evidence; await maintainer review and merge.",
-        "review": "Independent technical source/example/oracle review complete; three findings addressed and confirmed resolved. Maintainer review pending."
+        "review": "Independent technical source/example/oracle review complete; three findings addressed and confirmed resolved. Maintainer review pending.",
+        "pr_url": "https://github.com/xsparc/omniweft/pull/33"
       }
     },
     {
