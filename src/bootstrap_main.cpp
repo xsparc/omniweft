@@ -7,6 +7,7 @@
 #include "assets_example.hpp"
 #include "retention_example.hpp"
 #include "gltf_example.hpp"
+#include "mesh_edit_example.hpp"
 #if !defined(_M_X64) && !defined(__x86_64__)
 #error "Omniweft bootstrap requires an x86_64 compiler target; select x64 build tools."
 #endif
@@ -161,6 +162,9 @@ void save_result(const Options& options, const BootstrapSession& session) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
+  for (int i = 1; i + 1 < argc; ++i)
+    if (std::string_view(argv[i]) == "--example" && std::string_view(argv[i + 1]) == "meshes.deform")
+      return run_mesh_edit_example(argc, argv);
   for (int index = 1; index + 1 < argc; ++index) {
     if (std::string_view(argv[index]) == "--example" && std::string_view(argv[index + 1]) == "assets.explain_retention")
       return run_retention_example(argc, argv);

@@ -18,6 +18,11 @@ PR-011 adds [concurrent proposals and retained retries](examples/agents-contenti
 
 ## Start here
 
+PR-019 adds [versioned native mesh deformation](examples/meshes-deform.md) in the
+current draft: atomic selected-vertex edits, unchanged topology/source provenance,
+recomputed instance bounds and independent geometry checks. It is not merged;
+see the [handoff](docs/execution/PR-019-HANDOFF.md) for scope and verification.
+
 | Document | Purpose |
 | --- | --- |
 | [Project brief](docs/PROJECT_BRIEF.md) | Product vision, scope, users, first release, success criteria |
