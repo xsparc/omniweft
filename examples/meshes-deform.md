@@ -1,6 +1,6 @@
 # meshes.deform
 
-Status: **implemented in the PR-019 draft; not merged**.
+Merged in [PR #33](https://github.com/xsparc/omniweft/pull/33).
 Work item: **PR-019 — Versioned mesh vertex edits**. Dependencies: PR-017.
 Validation lanes: cpu. See the [plan](../docs/execution/PR-019-PLAN.md) and
 [handoff](../docs/execution/PR-019-HANDOFF.md).
@@ -62,3 +62,10 @@ Implement only the named behavior, its public contract, corresponding runnable e
 Record exact candidate SHA, commands, environment, seed, assertions, results, artifact hashes and limitations using docs/templates/EVIDENCE.md.
 
 Revert the PR; preserve source fixtures and earlier save data. Any persistent schema change needs a versioned migration and recovery fixture before merge.
+
+## Cross-primitive recovery check
+
+The [native recovery matrix](../docs/execution/PR-019-RECOVERY.md) exercises
+all orderings of a six-vertex edit across two primitives sharing the same
+source accessor. Run the mesh CTests alongside the example to check atomic
+rollback and restoration of both transformed instances.
