@@ -176,7 +176,7 @@ def main():
             require(result.returncode == 0, 'native GLB boundary suite executes')
             summary = strict_json(result.stdout.encode('utf-8'))
             require(type(summary) is dict and set(summary) == {'status', 'assertions'} and summary['status'] == 'passed'
-                    and type(summary['assertions']) is int and summary['assertions'] == 4090, 'native GLB assertion summary')
+                    and type(summary['assertions']) is int and summary['assertions'] == 4119, 'native GLB assertion summary')
             evidence.retain_json('native/assertions.json', summary)
         evidence.finish('passed'); print('gltf oracle passed: ' + str(len(evidence.manifest['assertions'])) + ' assertions'); return 0
     except Failure as error: evidence.finish('failed', str(error)); raise

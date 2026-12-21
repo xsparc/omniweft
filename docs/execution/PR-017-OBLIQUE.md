@@ -16,3 +16,9 @@ No API, asset format, dependencies, renderer or license changes. No shared
 ledger edits or remaining implementation work outside this branch. Review
 the computed extrema and hosted results independently before merge. Physical
 GPU qualification is outside this CPU contract. No merge is recorded here.
+
+The first hosted evidence step caught the old exact native count. The
+expanded suite reports 4,119 assertions, including 29 from this regression.
+The local import CTest now passes the native executable to the evidence
+checker and requires the same count as CI. Earlier retained evidence still
+describes its original revision.
