@@ -208,7 +208,8 @@ if(BUILD_TESTING)
   add_test(NAME meshes.deform COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/mesh_edit_oracle.py" --executable "$<TARGET_FILE:omniweft_examples>")
   add_test(NAME meshes.edit_oracle_selftest COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/mesh_edit_oracle_test.py")
   set_tests_properties(meshes.edit_native meshes.deform meshes.edit_oracle_selftest PROPERTIES TIMEOUT 60)
-  add_test(NAME meshes.import_gltf COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/gltf_oracle.py" --executable "$<TARGET_FILE:omniweft_examples>")
+  add_test(NAME meshes.import_gltf COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/gltf_oracle.py"
+    --executable "$<TARGET_FILE:omniweft_examples>" --native-test "$<TARGET_FILE:gltf_native_test>")
   add_test(NAME meshes.gltf_oracle_selftest COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/gltf_oracle_test.py")
   set_tests_properties(meshes.gltf_native meshes.import_gltf meshes.gltf_oracle_selftest PROPERTIES TIMEOUT 60)
 
