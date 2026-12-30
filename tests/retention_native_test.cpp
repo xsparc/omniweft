@@ -425,6 +425,69 @@ void rejected_command(Catalog& catalog, const Command& command, std::string_view
   check(catalog.inspect_retention(before.revision) == report,
         "rejected mutation preserves complete retention report");
 }
+// The three bit positions name two variants of X and one independent Y.
+// Build the expected live set directly from the masks, never from the query.
+void collection_matrix() {
+  const auto start = assertions;
+  const Blob x{content_hash(Bytes{3,4}), {3,4}};
+  const Blob y{content_hash(Bytes{5,6}), {5,6}};
+  const std::vector<Asset> assets{asset(x,"generated:matrix/a"),
+                                  asset(x,"generated:matrix/b"),
+                                  asset(y,"generated:matrix/c")};
+  const auto input = bundle(assets, {x,y});
+  for (unsigned current = 0; current < 8; ++current) {
+    for (unsigned history = 0; history < 8; ++history) {
+      Catalog catalog;
+      apply(catalog, Import{input});
+      std::vector<AssetId> live, saved, dead;
+      std::vector<BlobId> unused;
+      const auto kept = current | history;
+      for (unsigned i = 0; i < 3; ++i) {
+        if ((current & (1u << i)) != 0) live.push_back(assets[i].id);
+        if ((history & (1u << i)) != 0) saved.push_back(assets[i].id);
+        if ((kept & (1u << i)) == 0) dead.push_back(assets[i].id);
+      }
+      if ((kept & 3u) == 0) unused.push_back(x.hash);
+      if ((kept & 4u) == 0) unused.push_back(y.hash);
+      apply(catalog, SetCurrentRoots{live});
+      const auto stale_revision = catalog.revision();
+      apply(catalog, SetHistoryRoots{"undo", saved});
+      auto original = catalog.snapshot();
+      const auto bytes = catalog.export_bundle();
+      const auto refused = catalog.apply(Collect{}, stale_revision);
+      check(refused.status == "rejected" && refused.code == "REVISION_CONFLICT" &&
+            refused.revision == original.revision && refused.manifests_removed == 0 &&
+            refused.blobs_removed == 0 && refused.imported.empty(), "stale collection rejected");
+      check(catalog.snapshot() == original && catalog.export_bundle() == bytes,
+            "stale collection leaves roots and content unchanged");
+      const auto query = catalog.inspect_retention(original.revision);
+      check(query.status == "ok" && query.revision == original.revision && query.report &&
+            query.report->removable_assets == sorted(dead) &&
+            query.report->removable_blobs == sorted(unused), "mask oracle predicts exact removals");
+      const auto receipt = apply(catalog, Collect{});
+      check(receipt.manifests_removed == dead.size() && receipt.blobs_removed == unused.size(),
+            "receipt counts each shared blob once");
+      auto expected = original;
+      ++expected.revision;
+      std::erase_if(expected.assets, [&](const Asset& a) {
+        return std::find(dead.begin(), dead.end(), a.id) != dead.end();
+      });
+      std::erase_if(expected.blobs, [&](const Blob& b) {
+        return std::find(unused.begin(), unused.end(), b.hash) != unused.end();
+      });
+      check(catalog.snapshot() == expected, "exact retained identities, bytes and roots");
+      const auto again = apply(catalog, Collect{});
+      ++expected.revision;
+      check(again.manifests_removed == 0 && again.blobs_removed == 0 &&
+            catalog.snapshot() == expected, "second collection changes only revision");
+      apply(catalog, Import{bytes});
+      original.revision += 3;
+      check(catalog.snapshot() == original, "reimport restores variants without changing roots");
+      check(catalog.export_bundle() == bytes, "recovery restores canonical bundle");
+    }
+  }
+  check(assertions - start == 64u * 20u, "all retention combinations exercised");
+}
 void rejected_mutation_recovery() {
   const Blob x{content_hash(Bytes{7,28}), {7,28}};
   const Blob y{content_hash(Bytes{14,35}), {14,35}};
@@ -477,7 +540,7 @@ int main() {
   });
   try {
     empty_catalog(); shared_content(); full_capacity();
-    eight_shared_variants(); rejected_mutation_recovery();
+    eight_shared_variants(); rejected_mutation_recovery(); collection_matrix();
     std::cout << "{\"status\":\"passed\",\"assertions\":" << assertions << "}\n";
     return 0;
   } catch (const TestFailure& error) {

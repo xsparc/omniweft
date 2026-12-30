@@ -37,3 +37,11 @@ Record exact candidate SHA, commands, environment, seed, assertions, results, ar
 This is the bounded POSITION-only GLB/TRS profile in the contract. No full glTF support, renderer, textures, World attachment, remote endpoint, cooked format, persistence migration, GPU or physics evidence. Source/license fields preserve attribution data without authenticating it. Existing Catalog and World formats remain unchanged.
 
 Revert the PR; preserve source fixtures and earlier save data. Any persistent schema change needs a versioned migration and recovery fixture before merge.
+
+## Rotated instance regression
+
+Run `ctest --preset linux-headless -R meshes.gltf_native` after building.
+A triangle under a rotated child and nonuniform parent distinguishes tight
+vertex bounds from the looser bounds of a transformed box. The test rejects
+a zero quaternion, retries with the opposite sign and selects a second root.
+See the [review handoff](../docs/execution/PR-017-OBLIQUE.md).

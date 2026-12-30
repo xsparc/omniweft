@@ -1,6 +1,6 @@
 # assets.explain_retention
 
-Status: implemented in [draft PR #30](https://github.com/xsparc/omniweft/pull/30); validation and integration are tracked in the [handoff](../docs/execution/FP-008-HANDOFF.md). Work item: **FP-008 — Asset retention and impact inspector**. See the [plan](../docs/execution/FP-008-PLAN.md) and [asset contract](../docs/ASSETS.md).
+Implemented in [PR #30](https://github.com/xsparc/omniweft/pull/30) and merged at 84e678f. Validation and integration are tracked in the [handoff](../docs/execution/FP-008-HANDOFF.md). Work item: **FP-008 — Asset retention and impact inspector**. See the [plan](../docs/execution/FP-008-PLAN.md) and [asset contract](../docs/ASSETS.md).
 
 The seed-7 native fixture inspects two provenance-distinct assets sharing a blob and an independent third asset. Current, multiple history and empty history sets expose every retention reason. Removing reasons changes candidate sets; old revisions reject and a fresh query recovers. Reconstructing a private Catalog through ordinary import and root commands compares the predicted IDs with actual collection. Queries and detached-report edits preserve the original full snapshot and exported bytes.
 
@@ -13,7 +13,7 @@ Use `.exe` on Windows and new output/evidence directories. Build with the pinned
 
 ## Adopted acceptance contract
 
-The initial source passed all 51 local Windows CTests. After the documented test-only Debug injector repair, all four affected Release checks passed and the corrected native test passed in Debug and Release. Corrected clean Windows evidence retained 3,895 oracle and 973 native assertions with an [independently audited archive](../docs/evidence/FP-008/README.md). The corruption selftest rejected 41 reports. Hosted Windows/Linux evidence is tracked through the draft's latest checks and handoff; no merge is claimed.
+The initial source passed all 51 local Windows CTests. After the documented test-only Debug injector repair, all four affected Release checks passed and the corrected native test passed in Debug and Release. Corrected clean Windows evidence retained 3,895 oracle and 973 native assertions with an [independently audited archive](../docs/evidence/FP-008/README.md). The corruption selftest rejected 41 reports. The original handoff tracks the Windows and Linux evidence for that revision.
 
 Dependencies: PR-016. Validation lanes: cpu.
 
@@ -26,3 +26,12 @@ Reject stale expected revisions without a report or mutation; re-query after roo
 Retain source-bound complete fixture states, literal independent oracle results, negative and recovery reports, native boundaries and Windows/Linux verification.
 
 Remove the additive inspector through a PR while preserving existing asset bundles and collection behavior.
+
+## Collect, repeat and recover
+
+Run `ctest --test-dir build -R assets.retention_native --output-on-failure`
+with your configured build directory. The native suite enumerates all 64
+current/history pairs for two provenance variants and a separate asset.
+It rejects stale collection, checks exact survivors, collects a second
+time and restores the original export into the same Catalog. Existing roots
+must survive reimport. See the [handoff](../docs/execution/FP-008-RECOVERY.md).

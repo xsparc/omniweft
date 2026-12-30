@@ -146,6 +146,42 @@ void geometry() {
   decimal["accessors"][0]["max"] = {1e100,2,0};
   reject(decimals, glb(decimal, decimal_bin), "NONFINITE_VALUE");
 }
+void oblique_instance_bounds() {
+  ow::assets::Catalog catalog;
+  auto scene = doc();
+  // The local AABB has two upper corners the actual triangle never visits.
+  // cos = 0.28, sin = 0.96. Parent scale doubles only world X.
+  scene["nodes"][1]["rotation"] = {0,0,0.6,0.8};
+  const auto first = accept(catalog, glb(scene));
+  auto verify = [](const Bounds& box) {
+    // The vertices become (5.44,0.04), (6.56,1.96) and (2.16,1.56).
+    check(std::abs(box.minimum[0] - 2.16) <= 1e-12 && std::abs(box.minimum[1] - 0.04) <= 1e-12
+        && box.minimum[2] == 0, "oblique minima from real vertices");
+    check(std::abs(box.maximum[0] - 6.56) <= 1e-12 && std::abs(box.maximum[1] - 1.96) <= 1e-12
+        && box.maximum[2] == 0, "oblique maxima exclude phantom box corners");
+  };
+  verify(first.scene->nodes.at(1).world_bounds.value());
+  verify(first.scene->world_bounds);
+
+  scene["nodes"][1]["rotation"] = {0,0,0,0};
+  reject(catalog, glb(scene), "INVALID_TRANSFORM");
+  scene["nodes"][1]["rotation"] = {0,0,-0.6,-0.8};
+  const auto retry = accept(catalog, glb(scene));
+  verify(retry.scene->world_bounds);
+  check(first.scene->nodes[1].world_matrix == retry.scene->nodes[1].world_matrix,
+        "opposite quaternion signs recover the same transform");
+  check(first.scene->source_asset.id != retry.scene->source_asset.id,
+        "equivalent rotations preserve different source bytes");
+
+  scene["scenes"][0]["nodes"] = {0,2};
+  const auto both = accept(catalog, glb(scene));
+  verify(both.scene->nodes.at(1).world_bounds.value());
+  const auto& box = both.scene->world_bounds;
+  check(std::abs(box.minimum[0] - 2.16) <= 1e-12
+      && box.minimum[1] == 0 && box.minimum[2] == 0, "second instance extends Y minimum");
+  check(box.maximum == Vec3{101,2,0}, "selected second root extends aggregate only");
+}
+
 void malformed_container_and_json() {
   ow::assets::Catalog catalog;
   const auto good = glb(doc()); accept(catalog, good);
@@ -363,7 +399,7 @@ void indices_stride_and_budgets() {
 } // namespace
 int main() {
   try {
-    geometry(); malformed_container_and_json(); invalid_schema_and_geometry(); indices_stride_and_budgets();
+    geometry(); oblique_instance_bounds(); malformed_container_and_json(); invalid_schema_and_geometry(); indices_stride_and_budgets();
     std::cout << "{\"status\":\"passed\",\"assertions\":" << checks << "}\n";
     return 0;
   } catch (const TestFailure& error) {

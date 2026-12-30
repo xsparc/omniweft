@@ -229,8 +229,10 @@ def main():
             result = evidence.run([str(args.native_test)], ['<retention_native_test>'])
             require(result.returncode == 0, 'native retention boundary suite executes')
             summary = strict_json(result.stdout.encode('utf-8'))
+            # Six commands with two checks each, eight contract checks and one matrix total.
+            matrix = 64 * (6 * 2 + 8) + 1
             require(type(summary) is dict and summary.keys() == {'status', 'assertions'} and summary['status'] == 'passed'
-                    and type(summary['assertions']) is int and 553 <= summary['assertions'] <= 6589,
+                    and type(summary['assertions']) is int and 553 + matrix <= summary['assertions'] <= 6589 + matrix,
                     'native retention suite reports its actual bounded assertion count')
             evidence.retain_json('native/assertions.json', summary)
         evidence.finish('passed')
