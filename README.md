@@ -18,10 +18,10 @@ PR-011 adds [concurrent proposals and retained retries](examples/agents-contenti
 
 ## Start here
 
-PR-019 adds [versioned native mesh deformation](examples/meshes-deform.md) in the
-current draft: atomic selected-vertex edits, unchanged topology/source provenance,
-recomputed instance bounds and independent geometry checks. It is not merged;
-see the [handoff](docs/execution/PR-019-HANDOFF.md) for scope and verification.
+[PR #33](https://github.com/xsparc/omniweft/pull/33) merged PR-019
+[versioned native mesh deformation](examples/meshes-deform.md). Atomic vertex
+edits preserve topology and source provenance and recompute instance bounds.
+See the [handoff](docs/execution/PR-019-HANDOFF.md) for scope and verification.
 
 | Document | Purpose |
 | --- | --- |
