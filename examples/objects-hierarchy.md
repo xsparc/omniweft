@@ -39,3 +39,11 @@ Implement only the named behavior, its public contract, corresponding runnable e
 Record exact candidate SHA, commands, environment, seed, assertions, results, artifact hashes and limitations using docs/templates/EVIDENCE.md.
 
 Revert the PR; preserve source fixtures and earlier save data. Any persistent schema change needs a versioned migration and recovery fixture before merge.
+
+## Moving a subtree between scaled parents
+
+Run `ctest --preset linux-headless -R objects.hierarchy` after building.
+The native fixture attempts a cycle through the moved grandchild,
+checks complete rollback and retries with each preservation mode. Deleting
+the old parent and moving the new one checks that the descendant now follows
+only the new parent. See the [handoff](../docs/execution/PR-009-MOVE.md).

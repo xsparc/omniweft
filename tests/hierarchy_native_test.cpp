@@ -47,9 +47,35 @@ void value(const World& world, unsigned n, const ow::world::Transform& expected)
   const auto actual=world.snapshot().slots[n-1].entity->transform;
   near(actual.position_m,expected.position_m); near(actual.rotation_xyzw,expected.rotation_xyzw); near(actual.scale,expected.scale);
 }
+void move_subtree(bool preserve_world) {
+  World world("workshop",7,8);
+  commit(world,{create("P"),TransformSet{TemporaryTarget{"P"},{10,0,0},{0,0,0,1},{2,2,2}},
+    create("C"),TransformSet{TemporaryTarget{"C"},{1,0,0}},
+    create("G"),TransformSet{TemporaryTarget{"G"},{3,0,0}},
+    create("Q"),TransformSet{TemporaryTarget{"Q"},{-8,0,0},{0,0,0,1},{4,4,4}},
+    EntityReparent{TemporaryTarget{"C"},TemporaryTarget{"P"},"preserve_local"},
+    EntityReparent{TemporaryTarget{"G"},TemporaryTarget{"C"},"preserve_local"}});
+  value(world,3,{{18,0,0},{0,0,0,1},{2,2,2}});
+  const EntityReparent move{id(2),id(4),preserve_world ? "preserve_world" : "preserve_local"};
+  // Q becomes an ancestor of G only after staging the first operation.
+  reject(world,{move,EntityReparent{id(4),id(3),"preserve_world"}},"INVALID_SCHEMA",1);
+  commit(world,{move});
+  const double x=preserve_world ? 12.0 : -4.0;
+  const double scale=preserve_world ? 2.0 : 4.0;
+  value(world,2,{{x,0,0},{0,0,0,1},{scale,scale,scale}});
+  value(world,3,{{preserve_world ? 18.0 : 8.0,0,0},{0,0,0,1},{scale,scale,scale}});
+  const auto child=world.snapshot().slots[1].entity->local_transform;
+  near(child.position_m,std::array<double,3>{preserve_world ? 5.0 : 1.0,0,0});
+  require(child.scale[0]==(preserve_world ? 0.5 : 1.0),"new parent inverse scale");
+  commit(world,{EntityDelete{id(1)},TransformSet{id(4),{-2,0,0},{0,0,0,1},{4,4,4}}});
+  value(world,2,{{x+6,0,0},{0,0,0,1},{scale,scale,scale}});
+  value(world,3,{{preserve_world ? 24.0 : 14.0,0,0},{0,0,0,1},{scale,scale,scale}});
+}
 }
 int main() {
   try {
+    move_subtree(true);
+    move_subtree(false);
     World w("workshop",7,8);
     commit(w,{create("P"), TransformSet{TemporaryTarget{"P"},{10,-2,3},{0,0,.6,.8},{2,2,2}},
       create("C"), TransformSet{TemporaryTarget{"C"},{1,2,-1},{0,0,0,1},{-1,2,3}},
